@@ -1,0 +1,118 @@
+/* Sakura 负责基础视觉，只在这里解除文档宽度限制并提供导图布局。 */
+:root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #2f3540; background: #f7f8fa; }
+/* 页面占满窗口，长导图只在画布内部滚动。 */
+body { max-width: none; padding: 0; margin: 0; font-size: 14px; }
+/* 保留原生控件语义，紧凑间距适应节点中的小操作。 */
+button, input, textarea { font: inherit; border-radius: 5px; }
+/* 按钮不因主题默认外边距破坏对齐。 */
+button { margin: 0; padding: 6px 10px; border: 1px solid #c9ced8; background: white; color: #36445b; }
+/* 主动作统一一种颜色，不引入多主题。 */
+button.primary { background: #315eaa; border-color: #315eaa; color: white; }
+/* 禁用态始终可见，避免保存时出现误操作。 */
+button:disabled { cursor: not-allowed; opacity: .45; }
+/* 焦点提示同时服务键盘用户和节点选择。 */
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #4278ca; outline-offset: 2px; }
+/* 顶栏用路径输入直接打开任意本机 Markdown。 */
+.app-header { display: flex; align-items: center; gap: 18px; padding: 12px 20px; background: white; border-bottom: 1px solid #dde1e8; }
+/* 应用名不占用正文级标题的大块空间。 */
+.app-header h1 { font-size: 19px; margin: 0; white-space: nowrap; }
+/* 路径输入可伸缩但不会挤掉打开按钮。 */
+.app-header form { display: flex; flex: 1; gap: 8px; margin: 0; }
+/* 原生输入统一取消 Sakura 底部留白。 */
+input, textarea { box-sizing: border-box; margin: 0; background: #fff; border: 1px solid #c9ced8; padding: 8px; }
+/* 路径使用等宽字体方便区分目录与文件名。 */
+.app-header input { min-width: 80px; flex: 1; font-family: ui-monospace, monospace; font-size: 12px; }
+/* 文件状态只显示事实计数，不放操作说明。 */
+.file-status { color: #747d8c; font-size: 12px; white-space: nowrap; }
+/* 工具栏始终提供快捷键对应的鼠标动作。 */
+.toolbar { display: flex; align-items: center; gap: 7px; padding: 9px 20px; background: #fcfcfd; border-bottom: 1px solid #dde1e8; }
+/* 文档名限制宽度，以免长名称挤掉操作。 */
+.toolbar strong { margin-right: 12px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 缩放按钮靠右，不在画布内覆盖节点。 */
+.spacer { flex: 1; }
+/* 错误不伪装成帮助文字，始终使用明确的错误视觉。 */
+.error { background: #fff0ee; color: #a33629; padding: 10px 16px; border-bottom: 1px solid #e8b7ae; overflow-wrap: anywhere; }
+/* 点阵只作为低对比度空间参考，不抢正文注意力。 */
+.viewport { overflow: auto; height: calc(100vh - 112px); background-image: radial-gradient(#dce0e7 .8px, transparent .8px); background-size: 18px 18px; }
+/* 缩放包装层按真实缩放尺寸设置滚动范围。 */
+.scene-wrap { position: relative; min-width: 100%; min-height: 100%; }
+/* 内容自然计算宽高，不对长节点做固定高度截断。 */
+.scene { width: max-content; min-width: 400px; padding: 60px; box-sizing: border-box; position: relative; transform-origin: top left; }
+/* 父节点与子分支水平排列，各子分支纵向排列。 */
+.branch { display: flex; align-items: center; gap: 64px; position: relative; }
+/* 同级分支保留清晰间距，节点多高就占多高。 */
+.children { display: flex; flex-direction: column; gap: 22px; }
+/* SVG 在节点下方，鼠标操作不被连线拦截。 */
+.connections { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+/* 曲线只表达层级，不赋予额外状态含义。 */
+.connections path { fill: none; stroke: #aebdd0; stroke-width: 1.6; }
+/* 每个节点有稳定宽度，正文自动换行并保持完整。 */
+.node { position: relative; flex: 0 0 310px; width: 310px; box-sizing: border-box; background: white; border: 1px solid #d5dce5; border-radius: 9px; padding: 11px 14px 13px; box-shadow: 0 2px 6px #33445b09; overflow-wrap: anywhere; cursor: default; }
+/* 选中态与焦点态统一，键盘移动能清楚看到当前位置。 */
+.node.selected, .node:focus { border-color: #5383c8; outline: 2px solid #5383c82a; }
+/* 编号及小工具留在独立细行，不污染标题。 */
+.node-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+/* 节点编号低强调，仍可供人工和 CLI 对照。 */
+.node-id { color: #8b95a3; font: 10px ui-monospace, monospace; }
+/* 小按钮保留可点击面积，避免只支持 hover。 */
+.node-actions { display: flex; gap: 3px; }
+/* 图标直接使用字符，减少图标依赖。 */
+.node-actions button { font-size: 14px; padding: 1px 6px; line-height: 1.5; border-color: transparent; background: #f2f5f8; }
+/* 标题长时换行，不把后半段强制截断。 */
+.node h3 { font-size: 15px; line-height: 1.5; margin: 0 0 8px; }
+/* 正文和备注都使用可读的行高。 */
+.node-content, .note { font-size: 13px; line-height: 1.7; }
+/* Markdown 最后一段不增加卡片底部空白。 */
+.node p { margin: 0 0 9px; white-space: pre-wrap; }
+/* 移除结尾段落的留白，列表仍保留原生层次。 */
+.node p:last-child { margin-bottom: 0; }
+/* 图片不裁切，适应节点宽度，多张按原文顺序显示。 */
+.node img { display: block; max-width: 100%; height: auto; margin: 8px 0; border-radius: 4px; }
+/* 长代码在节点内滚动，不将整张导图撑开。 */
+.node pre { overflow-x: auto; font-size: 11px; }
+/* 节点内列表采用紧凑缩进。 */
+.node ul, .node ol { padding-left: 20px; margin: 5px 0; }
+/* 展开备注与正文之间有结构分隔，无需额外说明。 */
+.note { border-top: 1px solid #e3e7ed; margin-top: 12px; padding-top: 9px; color: #616c7b; }
+/* 备注标题只作为字段标签。 */
+.note > strong { display: block; margin-bottom: 5px; font-size: 11px; }
+/* 单句差异保留换行和空白，不将新旧拆成两块。 */
+.inline-diff { white-space: pre-wrap; line-height: 1.7; }
+/* 新增用绿色且不加下划线，以免与链接混淆。 */
+ins { background: #d7f4df; color: #176339; text-decoration: none; border-radius: 2px; }
+/* 删除除了颜色还使用删除线，不只依赖色觉。 */
+del { background: #fce0dd; color: #a63b34; text-decoration: line-through; border-radius: 2px; }
+/* 整节点新增保持相同布局，只改变状态外观。 */
+.node.added { background: #f0fbf3; border-color: #8ecba0; }
+/* 整分支删除只在当前节点显示提案，实际接受后才移除后代。 */
+.node.deleted { background: #fff4f2; border-color: #e5a49d; }
+/* 删除提案只划去内容，不划掉 Apply/Reject 操作文字。 */
+.node.deleted h3, .node.deleted .node-content, .node.deleted .note { text-decoration: line-through; color: #a3483e; }
+/* 审阅按钮在节点底部就近操作。 */
+.proposal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; border-top: 1px solid #dde3e9; margin-top: 12px; padding-top: 9px; font-size: 11px; }
+/* 状态标签靠左，决定按钮靠右。 */
+.proposal-actions span { margin-right: auto; color: #768092; }
+/* 对话框使用平台原生 modal，不增加 UI 组件依赖。 */
+dialog { border: 1px solid #ccd4df; border-radius: 10px; width: min(620px, calc(100vw - 40px)); max-height: calc(100vh - 50px); padding: 20px; background: #fff; color: inherit; box-sizing: border-box; }
+/* 背景遮罩只隔离当前编辑操作。 */
+dialog::backdrop { background: #1f2d4255; }
+/* 表单不继承正文底部外边距。 */
+dialog form { margin: 0; }
+/* 编辑标题与关闭按钮并列。 */
+.editor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+/* 对话框标题保持紧凑。 */
+.editor-header h2 { font-size: 18px; margin: 0; }
+/* 标题和 emoji 在同一行编辑。 */
+.title-fields { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
+/* 字段标签使用原生 label，点击即可聚焦。 */
+dialog label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 12px; }
+/* 文本域可拉高，正文编辑用等宽字体。 */
+dialog textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; line-height: 1.6; font-weight: normal; }
+/* 对话框内输入填满各自列。 */
+dialog input { width: 100%; font-weight: normal; }
+/* fieldset 仅承担上传期间统一禁用，不显示额外边框。 */
+dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* 保存和取消保持一致顺序。 */
+.editor-footer { display: flex; justify-content: flex-end; gap: 8px; }
+/* 小窗口仍可操作工具栏，不强迫横向页面滚动。 */
+@media (max-width: 760px) { .app-header { flex-wrap: wrap; gap: 9px; padding: 10px; } .app-header form { order: 3; flex-basis: 100%; } .file-status { margin-left: auto; } .toolbar { padding: 8px; flex-wrap: wrap; } .toolbar strong { flex-basis: 100%; max-width: none; } .viewport { height: calc(100vh - 185px); } }
